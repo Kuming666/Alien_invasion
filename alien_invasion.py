@@ -7,11 +7,13 @@ from game_stats import GameStats
 from ship import Ship
 from bullet import Bullet
 from alien import Alien
+from button import Button
 
 class AlienInvasion:
     def __init__(self):
         """初始化游戏并创建资源"""
-        pygame.init()   
+        pygame.init()
+
         self.clock = pygame.time.Clock()
         self.settings =Settings()
         self.screen = pygame.display.set_mode((self.settings.screen_width,self.settings.screen_height))
@@ -19,14 +21,18 @@ class AlienInvasion:
 
         #创建一个用于存储游戏统计信息的实例
         self.stats = GameStats(self)
-        #游戏启动后处于活动状态
-        self.game_active = True
         
         self.ship = Ship(self)
         self.bullets = pygame.sprite.Group()
         self.aliens = pygame.sprite.Group()
 
         self._create_fleet()
+
+        #让游戏在一开始处于非活动状态
+        self.game_active = False
+
+        #创建play按钮
+        self.play_button = Button(self, "Play")
 
     def run_game(self):
         """开始游戏主循环"""
@@ -48,6 +54,9 @@ class AlienInvasion:
                 self._check_keydown_events(event)
             elif event.type == pygame.KEYUP:
                 self._check_keyup_events(event)
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                mouse_pos = pygame.mouse.get_pos()
+                self._check_play_botton(mouse_pos)
                 
     def _check_keydown_events(self,event):
         """响应按下"""                                          
@@ -66,6 +75,22 @@ class AlienInvasion:
             self.ship.moving_right = False
         elif event.key == pygame.K_LEFT:
             self.ship.moving_left = False
+
+    def _check_play_botton(self, mouse_pos):
+        """在玩家单击Play按钮时开始游戏"""
+        botton_clicked = self.play_button.rect.collidepoint(mouse_pos)
+        if botton_clicked and not self.game_active:
+            #重置游戏的统计信息
+            self.stats.reset_stats()
+            self.game_active = True
+
+            #清空外星人列表和子弹列表
+            self.bullets.empty()
+            self.aliens.empty()
+
+            #创建一支新的外星舰队,并将飞船放在屏幕底部的中央
+            self._create_fleet()
+            self.ship.center_ship()
 
     def _fire_bullet(self):
         """创建一颗子弹,并将其加入编组bullets"""
@@ -159,6 +184,10 @@ class AlienInvasion:
             bullet.draw_bullet()
          self.ship.blitme()
          self.aliens.draw(self.screen)
+
+         #如果游戏处于非活动状态,就绘制Play按钮
+         if not self.game_active:
+             self.play_button.draw_button()
 
          pygame.display.flip()
 
