@@ -80,11 +80,10 @@ class AlienInvasion:
         """在玩家单击Play按钮时开始游戏"""
         botton_clicked = self.play_button.rect.collidepoint(mouse_pos)
         if botton_clicked and not self.game_active:
-            #重置游戏的统计信息
+            #重置相关设置
+            self.settings.initialize_dynamic_settings()
             self.stats.reset_stats()
             self.game_active = True
-
-            #清空外星人列表和子弹列表
             self.bullets.empty()
             self.aliens.empty()
 
@@ -122,6 +121,7 @@ class AlienInvasion:
             #删除现有子弹并创建一个新的外星舰队
             self.bullets.empty()
             self._create_fleet()
+            self.settings.increase_speed()
 
     def _update_aliens(self):
         """更新外星舰队中所有外星人的位置"""
