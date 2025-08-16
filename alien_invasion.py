@@ -92,6 +92,9 @@ class AlienInvasion:
             self._create_fleet()
             self.ship.center_ship()
 
+            #隐藏光标
+            pygame.mouse.set_visible(False)
+
     def _fire_bullet(self):
         """创建一颗子弹,并将其加入编组bullets"""
         if len(self.bullets) < self.settings.bullet_allowed:
@@ -206,6 +209,7 @@ class AlienInvasion:
             sleep(0.5)
         else:
             self.game_active =False
+            pygame.mouse.set_visible(True)
 
 if __name__ == "__main__":
         #判断模块是否是被直接运行
