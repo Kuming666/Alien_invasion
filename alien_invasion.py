@@ -80,6 +80,10 @@ class AlienInvasion:
         self._check_fleet_edges()
         self.aliens.update()
 
+        #检查是否有子弹击中了外星人
+        #如果是,就删除相应的子弹和外星人
+        collision = pygame.sprite.groupcollide(self.bullets, self.aliens, True, True)
+
     def _create_fleet(self):
         """创建一个外星舰队"""
         #创建一个外星人,再不断添加,直到没有空间为止
