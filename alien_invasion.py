@@ -70,7 +70,7 @@ class AlienInvasion:
             sys.exit()
         elif event.key == pygame.K_RETURN and not self.game_active:
             self._start_game()
-        elif event.key == pygame.K_SPACE:
+        elif event.key == pygame.K_SPACE and self.game_active:
             self._fire_bullet()
 
     def _check_keyup_events(self,event):
