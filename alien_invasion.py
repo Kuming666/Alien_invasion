@@ -95,6 +95,7 @@ class AlienInvasion:
         self.bullets.empty()
         self.aliens.empty()
         self.sb.prep_score()
+        self.sb.prep_lever()
 
         #创建一支新的外星舰队,并将飞船放在屏幕底部的中央
         self._create_fleet()
@@ -129,12 +130,17 @@ class AlienInvasion:
             for aliens in collisions.values():
                 self.stats.score += self.settings.alien_points * len(aliens)
             self.sb.prep_score()
+            self.sb.check_high_score()
 
         if not self.aliens:
             #删除现有子弹并创建一个新的外星舰队
             self.bullets.empty()
             self._create_fleet()
             self.settings.increase_speed()
+
+            #提高等级
+            self.stats.lever += 1
+            self.sb.prep_lever()
 
     def _update_aliens(self):
         """更新外星舰队中所有外星人的位置"""
