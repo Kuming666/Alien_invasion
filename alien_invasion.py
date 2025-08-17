@@ -68,6 +68,8 @@ class AlienInvasion:
             self.ship.moving_left = True
         elif event.key == pygame.K_q:
             sys.exit()
+        elif event.key == pygame.K_RETURN and not self.game_active:
+            self._start_game()
         elif event.key == pygame.K_SPACE:
             self._fire_bullet()
 
@@ -82,20 +84,24 @@ class AlienInvasion:
         """在玩家单击Play按钮时开始游戏"""
         botton_clicked = self.play_button.rect.collidepoint(mouse_pos)
         if botton_clicked and not self.game_active:
-            #重置相关设置
-            self.settings.initialize_dynamic_settings()
-            self.stats.reset_stats()
-            self.game_active = True
-            self.bullets.empty()
-            self.aliens.empty()
-            self.sb.prep_score()
+            self._start_game()
 
-            #创建一支新的外星舰队,并将飞船放在屏幕底部的中央
-            self._create_fleet()
-            self.ship.center_ship()
+    def _start_game(self):
+        """重新开始游戏"""
+        #重置相关设置
+        self.settings.initialize_dynamic_settings()
+        self.stats.reset_stats()
+        self.game_active = True
+        self.bullets.empty()
+        self.aliens.empty()
+        self.sb.prep_score()
 
-            #隐藏光标
-            pygame.mouse.set_visible(False)
+        #创建一支新的外星舰队,并将飞船放在屏幕底部的中央
+        self._create_fleet()
+        self.ship.center_ship()
+
+        #隐藏光标
+        pygame.mouse.set_visible(False)
 
     def _fire_bullet(self):
         """创建一颗子弹,并将其加入编组bullets"""
