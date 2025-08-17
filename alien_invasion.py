@@ -8,6 +8,7 @@ from ship import Ship
 from bullet import Bullet
 from alien import Alien
 from button import Button
+from scoreboard import Scoreboard
 
 class AlienInvasion:
     def __init__(self):
@@ -19,8 +20,9 @@ class AlienInvasion:
         self.screen = pygame.display.set_mode((self.settings.screen_width,self.settings.screen_height))
         pygame.display.set_caption("Alien Invasion")
 
-        #创建一个用于存储游戏统计信息的实例
+        #创建一个用于存储游戏统计信息的实例,并创建记分牌
         self.stats = GameStats(self)
+        self.sb = Scoreboard(self)
         
         self.ship = Ship(self)
         self.bullets = pygame.sprite.Group()
@@ -86,6 +88,7 @@ class AlienInvasion:
             self.game_active = True
             self.bullets.empty()
             self.aliens.empty()
+            self.sb.prep_score()
 
             #创建一支新的外星舰队,并将飞船放在屏幕底部的中央
             self._create_fleet()
@@ -114,8 +117,12 @@ class AlienInvasion:
 
     def _check_bullet_alien_collisions(self):
         #检查是否有子弹击中了外星人
-        #如果是,就删除相应的子弹和外星人
-        collision = pygame.sprite.groupcollide(self.bullets, self.aliens, True, True)
+        #如果是,就删除相应的子弹和外星人,并加分
+        collisions = pygame.sprite.groupcollide(self.bullets, self.aliens, True, True)
+        if collisions:
+            for aliens in collisions.values():
+                self.stats.score += self.settings.alien_points * len(aliens)
+            self.sb.prep_score()
 
         if not self.aliens:
             #删除现有子弹并创建一个新的外星舰队
@@ -187,6 +194,7 @@ class AlienInvasion:
             bullet.draw_bullet()
          self.ship.blitme()
          self.aliens.draw(self.screen)
+         self.sb.show_score()
 
          #如果游戏处于非活动状态,就绘制Play按钮
          if not self.game_active:
