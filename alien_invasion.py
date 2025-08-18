@@ -96,6 +96,7 @@ class AlienInvasion:
         self.aliens.empty()
         self.sb.prep_score()
         self.sb.prep_lever()
+        self.sb.prep_ships_left()
 
         #创建一支新的外星舰队,并将飞船放在屏幕底部的中央
         self._create_fleet()
@@ -207,6 +208,8 @@ class AlienInvasion:
          self.ship.blitme()
          self.aliens.draw(self.screen)
          self.sb.show_score()
+         self.sb.show_lever()
+         self.sb.show_ships_left()
 
          #如果游戏处于非活动状态,就绘制Play按钮
          if not self.game_active:
@@ -216,8 +219,9 @@ class AlienInvasion:
 
     def _ship_hit(self):
         """响应飞船和外星人的碰撞"""
-        #将ships_left减1
+        #将ships_left减1并更新记分牌
         self.stats.ships_left -= 1
+        self.sb.prep_ships_left()
         if self.stats.ships_left > 0:
             #清空外星人列表和子弹列表
             self.bullets.empty()

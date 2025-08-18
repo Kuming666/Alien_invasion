@@ -1,10 +1,14 @@
 import pygame.font
+from pygame.sprite import Group
+
+from ship import Ship
 
 class Scoreboard:
     """显示得分信息的类"""
 
     def __init__(self, ai_game):
         """初始化显示得分涉及的属性"""
+        self.ai_game = ai_game
         self.screen = ai_game.screen
         self.screen_rect = self.screen.get_rect()
         self.settings = ai_game.settings
@@ -18,6 +22,7 @@ class Scoreboard:
         self.prep_score()
         self.prep_high_score()
         self.prep_lever()
+        self.prep_ships_left()
 
     def prep_score(self):
         """将分数渲染为图像"""
@@ -51,11 +56,25 @@ class Scoreboard:
         self.lever_rect.right = self.score_rect.right
         self.lever_rect.top = self.score_rect.bottom + 10
 
+    def prep_ships_left(self):
+        """显示还余下多少艘飞船"""
+        self.ships = Group()
+        for ship_number in range(self.stats.ships_left):
+            ship = Ship(self.ai_game)
+            ship.rect.x = 10 + ship_number * ship.rect.width
+            ship.rect.y = 10
+            self.ships.add(ship) 
+
     def show_score(self):
         """在屏幕上显示得分"""
         self.screen.blit(self.score_image, self.score_rect)
         self.screen.blit(self.high_score_image, self.high_score_rect)
-        self.screen.blit(self.lever_image, self.lever_rect)
+
+    def show_lever(self):
+        self.screen.blit(self.lever_image, self.lever_rect)        
+
+    def show_ships_left(self):
+        self.ships.draw(self.screen)
 
     def check_high_score(self):
         """检查是否诞生了新的最高分"""
