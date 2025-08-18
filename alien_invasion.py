@@ -1,6 +1,7 @@
 import sys
 from time import sleep
 import pygame
+from pathlib import Path
 
 from settings import Settings
 from game_stats import GameStats
@@ -19,7 +20,10 @@ class AlienInvasion:
         self.settings =Settings()
         self.screen = pygame.display.set_mode((self.settings.screen_width,self.settings.screen_height))
         pygame.display.set_caption("Alien Invasion")
-
+        
+        #新建一个指向最高分的路径
+        self.path_high_score = Path("data/high_score.txt")
+        
         #创建一个用于存储游戏统计信息的实例,并创建记分牌
         self.stats = GameStats(self)
         self.sb = Scoreboard(self)
@@ -51,7 +55,7 @@ class AlienInvasion:
          """响应按键和鼠标事件"""
          for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                sys.exit()
+                self._quit_game()
             elif event.type == pygame.KEYDOWN:
                 self._check_keydown_events(event)
             elif event.type == pygame.KEYUP:
@@ -67,7 +71,7 @@ class AlienInvasion:
         elif event.key == pygame.K_LEFT:
             self.ship.moving_left = True
         elif event.key == pygame.K_q:
-            sys.exit()
+            self._quit_game()
         elif event.key == pygame.K_RETURN and not self.game_active:
             self._start_game()
         elif event.key == pygame.K_SPACE and self.game_active:
@@ -104,6 +108,16 @@ class AlienInvasion:
 
         #隐藏光标
         pygame.mouse.set_visible(False)
+
+    def _quit_game(self):
+        """退出游戏"""
+        self._save_high_score()
+        pygame.quit()
+        sys.exit()
+
+    def _save_high_score(self):
+        """保存最高分到文件"""
+        self.path_high_score.write_text(str(self.stats.high_score))
 
     def _fire_bullet(self):
         """创建一颗子弹,并将其加入编组bullets"""

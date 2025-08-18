@@ -5,7 +5,10 @@ class GameStats:
         """初始化统计信息"""
         self.settings = ai_game.settings
         self.reset_stats()
-        self.high_score = 0
+        if ai_game.path_high_score.exists():
+            self.high_score = int(ai_game.path_high_score.read_text())
+        else:
+            self.high_score = 0
 
     def reset_stats(self):
         """初始化在游戏运行期间可能变化的统计信息"""
