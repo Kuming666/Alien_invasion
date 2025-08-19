@@ -10,6 +10,7 @@ from bullet import Bullet
 from alien import Alien
 from button import Button
 from scoreboard import Scoreboard
+from audio import Audio
 
 class AlienInvasion:
     def __init__(self):
@@ -20,6 +21,7 @@ class AlienInvasion:
         self.settings =Settings()
         self.screen = pygame.display.set_mode((self.settings.screen_width,self.settings.screen_height))
         pygame.display.set_caption("Alien Invasion")
+        self.audio = Audio()
         
         #新建一个指向最高分的路径
         self.path_high_score = Path("data/high_score.txt")
@@ -75,6 +77,8 @@ class AlienInvasion:
         elif event.key == pygame.K_RETURN and not self.game_active:
             self._start_game()
         elif event.key == pygame.K_SPACE and self.game_active:
+            if len(self.bullets) < self.settings.bullet_allowed:
+                self.audio.play_laser_shot()
             self._fire_bullet()
 
     def _check_keyup_events(self,event):
@@ -88,10 +92,13 @@ class AlienInvasion:
         """在玩家单击Play按钮时开始游戏"""
         botton_clicked = self.play_button.rect.collidepoint(mouse_pos)
         if botton_clicked and not self.game_active:
+            self.audio.play_mouse_click()
             self._start_game()
 
     def _start_game(self):
         """重新开始游戏"""
+        #播放背景音乐
+        self.audio.play_bg_music()
         #重置相关设置
         self.settings.initialize_dynamic_settings()
         self.stats.reset_stats()
@@ -142,6 +149,7 @@ class AlienInvasion:
         #如果是,就删除相应的子弹和外星人,并加分
         collisions = pygame.sprite.groupcollide(self.bullets, self.aliens, True, True)
         if collisions:
+            self.audio.play_bullet_alien_collision()
             for aliens in collisions.values():
                 self.stats.score += self.settings.alien_points * len(aliens)
             self.sb.prep_score()
@@ -198,6 +206,7 @@ class AlienInvasion:
         for alien in self.aliens.sprites():
             if alien.check_edges():
                 self._change_fleet_direction()
+                self._fleet_move_down()
                 break
 
     def _check_aliens_bottom(self):
@@ -209,10 +218,13 @@ class AlienInvasion:
                 break
 
     def _change_fleet_direction(self):
-        """将整个外星舰队向下移动，并改变他们的方向"""
+        """改变外星舰队的方向"""
+        self.settings.fleet_direction *= -1
+
+    def _fleet_move_down(self):
+        """将整个外星舰队向下移动"""
         for alien in self.aliens.sprites():
             alien.rect.y += self.settings.fleet_drop_speed
-        self.settings.fleet_direction *= -1
 
     def _update_screen(self):
          """更新屏幕上的图像，并切换到新屏幕"""
@@ -233,6 +245,8 @@ class AlienInvasion:
 
     def _ship_hit(self):
         """响应飞船和外星人的碰撞"""
+        self._update_screen()
+        self.audio.play_ship_alien_collision()
         #将ships_left减1并更新记分牌
         self.stats.ships_left -= 1
         self.sb.prep_ships_left()
@@ -244,7 +258,7 @@ class AlienInvasion:
             self._create_fleet()
             self.ship.center_ship()
             #暂停
-            sleep(0.5)
+            sleep(1)
         else:
             self.game_active =False
             pygame.mouse.set_visible(True)
