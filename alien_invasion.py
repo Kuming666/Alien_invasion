@@ -38,15 +38,17 @@ class AlienInvasion:
 
         #让游戏在一开始处于非活动状态
         self.game_active = False
+        self.game_pause = False
 
         #创建play按钮
         self.play_button = Button(self, "Play")
+        self.go_on_buttun = Button(self, "Go on ")
 
     def run_game(self):
         """开始游戏主循环"""
         while True:
             self._check_events()
-            if self.game_active:
+            if self.game_active and not self.game_pause:
                 self.ship.update()
                 self._update_bullets()
                 self._update_aliens()
@@ -65,6 +67,7 @@ class AlienInvasion:
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_pos = pygame.mouse.get_pos()
                 self._check_play_botton(mouse_pos)
+                self._check_Go_on_botton(mouse_pos)
                 
     def _check_keydown_events(self,event):
         """响应按下"""                                          
@@ -76,7 +79,15 @@ class AlienInvasion:
             self._quit_game()
         elif event.key == pygame.K_RETURN and not self.game_active:
             self._start_game()
-        elif event.key == pygame.K_SPACE and self.game_active:
+        elif event.key == pygame.K_0:
+            self.game_pause = not self.game_pause
+            if self.game_pause:
+                self.audio.pause_bg_music()
+                pygame.mouse.set_visible(True)
+            else:
+                self.audio.unpause_bg_music()
+                pygame.mouse.set_visible(False)
+        elif event.key == pygame.K_SPACE and self.game_active and not self.game_pause:
             if len(self.bullets) < self.settings.bullet_allowed:
                 self.audio.play_laser_shot()
             self._fire_bullet()
@@ -94,6 +105,15 @@ class AlienInvasion:
         if botton_clicked and not self.game_active:
             self.audio.play_mouse_click()
             self._start_game()
+
+    def _check_Go_on_botton(self, mouse_pos):
+        """在玩家单击Go on按钮时继续游戏"""
+        botton_clicked = self.go_on_buttun.rect.collidepoint(mouse_pos)
+        if botton_clicked and self.game_active and self.game_pause:
+            self.audio.play_mouse_click()
+            self.audio.unpause_bg_music()
+            pygame.mouse.set_visible(False)
+            self.game_pause = False
 
     def _start_game(self):
         """重新开始游戏"""
@@ -240,7 +260,8 @@ class AlienInvasion:
          #如果游戏处于非活动状态,就绘制Play按钮
          if not self.game_active:
              self.play_button.draw_button()
-
+         if self.game_active and self.game_pause:
+            self.go_on_buttun.draw_button()
          pygame.display.flip()
 
     def _ship_hit(self):

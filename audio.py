@@ -21,6 +21,10 @@ class Audio:
         """停止背景音乐"""
         self.bg_music.pause()
 
+    def unpause_bg_music(self):
+        """继续播放背景音乐"""
+        self.bg_music.unpause()
+
     def play_mouse_click(self):
         """播放鼠标点击音效"""
         self.mouse_click.play()
