@@ -19,6 +19,9 @@ class Settings:
         #外星人设置
         self.fleet_drop_speed = 100
 
+        #最大倒计时
+        self.max_countdown = 3
+
         #以什么速度加快游戏的节奏
         self.speedup_scale = 1.1
         #外星人分数提高的速度
@@ -28,7 +31,7 @@ class Settings:
 
     def initialize_dynamic_settings(self):
         """初始化随游戏进行而变化的设置"""
-        self.ship_speed = 1.5
+        self.ship_speed = 5
         self.bullet_speed = 3.0
         self.alien_speed = 1.0
 

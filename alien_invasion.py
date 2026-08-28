@@ -11,6 +11,7 @@ from alien import Alien
 from button import Button
 from scoreboard import Scoreboard
 from audio import Audio
+from count_down import CountDown
 
 class AlienInvasion:
     def __init__(self):
@@ -22,6 +23,7 @@ class AlienInvasion:
         self.screen = pygame.display.set_mode((self.settings.screen_width,self.settings.screen_height))
         pygame.display.set_caption("Alien Invasion")
         self.audio = Audio()
+        self.count_down = CountDown(self)
         
         #新建一个指向最高分的路径
         self.path_high_score = Path("data/high_score.txt")
@@ -46,6 +48,8 @@ class AlienInvasion:
 
     def run_game(self):
         """开始游戏主循环"""
+        self.audio.play_bg_music()
+        self.audio.pause_bg_music()
         while True:
             self._check_events()
             if self.game_active and not self.game_pause:
@@ -85,6 +89,7 @@ class AlienInvasion:
                 self.audio.pause_bg_music()
                 pygame.mouse.set_visible(True)
             else:
+                self.count_down.begin_countdown()
                 self.audio.unpause_bg_music()
                 pygame.mouse.set_visible(False)
         elif event.key == pygame.K_SPACE and self.game_active and not self.game_pause:
@@ -111,14 +116,15 @@ class AlienInvasion:
         botton_clicked = self.go_on_buttun.rect.collidepoint(mouse_pos)
         if botton_clicked and self.game_active and self.game_pause:
             self.audio.play_mouse_click()
+            self.game_pause = False
+            self.count_down.begin_countdown()  
             self.audio.unpause_bg_music()
             pygame.mouse.set_visible(False)
-            self.game_pause = False
 
     def _start_game(self):
         """重新开始游戏"""
         #播放背景音乐
-        self.audio.play_bg_music()
+        self.audio.unpause_bg_music()
         #重置相关设置
         self.settings.initialize_dynamic_settings()
         self.stats.reset_stats()
@@ -176,6 +182,8 @@ class AlienInvasion:
             self.sb.check_high_score()
 
         if not self.aliens:
+            sleep(1)
+
             #删除现有子弹并创建一个新的外星舰队
             self.bullets.empty()
             self._create_fleet()
@@ -183,6 +191,7 @@ class AlienInvasion:
 
             #提高等级
             self.stats.lever += 1
+            self.audio.play_lever_up()
             self.sb.prep_lever()
 
     def _update_aliens(self):

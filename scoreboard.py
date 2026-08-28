@@ -16,7 +16,7 @@ class Scoreboard:
 
         #显示得分信息时使用的字体设置
         self.text_color = (30, 30, 30)
-        self.font = pygame.font.SysFont(None, 48)
+        self.font = pygame.font.Font(None, 48)
 
         #准备最高分和当前得分的图像
         self.prep_score()

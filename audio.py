@@ -12,6 +12,8 @@ class Audio:
         self.laser_shot = pygame.mixer.Sound("audio/laser_shot.wav")
         self.bullet_alien_collision = pygame.mixer.Sound("audio/bullet_aliens_collision.wav")
         self.ship_alien_collision = pygame.mixer.Sound("audio/ship_aliens_collision.wav")
+        self.lever_up = pygame.mixer.Sound("audio/lever_up.wav")
+        self.count_down = pygame.mixer.Sound("audio/count_down.wav")
 
     def play_bg_music(self):
         """播放背景音乐"""
@@ -41,3 +43,12 @@ class Audio:
     def play_ship_alien_collision(self):
         """播放飞船与外星人碰撞音效"""
         self.ship_alien_collision.play()
+
+    def play_lever_up(self):
+        """播放升级音效"""
+        self.lever_up.play()
+
+    def play_count_down(self):
+        """播放倒计时音效"""
+        self.count_down.set_volume(0.2)
+        self.count_down.play(maxtime=4000)
